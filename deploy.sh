@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Deploy Ale Sportwear ERP.
+# Deploy Natty Sportwear ERP.
 #
 #   ./deploy.sh            On your Mac (in the project folder, on the develop branch):
 #                          runs the tests, merges develop into main, pushes to GitHub,
@@ -27,13 +27,13 @@
 set -euo pipefail
 
 SERVER="${SERVER:-root@your-domain.com}"
-APP_DIR="/var/www/ale-erp"
+APP_DIR="/var/www/natty-erp"
 BACKUP_DIR="/home/deploy/backups"
 PHP_FPM="php8.4-fpm"
 PRODUCTION=(APP_ENV=production APP_DEBUG=false APP_URL=https://your-domain.com LOG_LEVEL=warning)
 
 # Reuse one SSH connection, so the root password is asked only once per deploy
-SSH=(ssh -o ControlMaster=auto -o "ControlPath=/tmp/ale-erp-ssh-%C" -o ControlPersist=120)
+SSH=(ssh -o ControlMaster=auto -o "ControlPath=/tmp/natty-erp-ssh-%C" -o ControlPersist=120)
 
 # php artisan, with the production values replacing the ones from .env
 artisan() { env "${PRODUCTION[@]}" php artisan "$@"; }

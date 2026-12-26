@@ -76,7 +76,7 @@ class SettingController extends Controller
             return back()->withErrors(['telegram' => 'Add the bot token and chat ID first.']);
         }
 
-        return Telegram::send('✅ Ale Sportwear: test message. Low-stock alerts will arrive here.')
+        return Telegram::send('✅ Natty Sportwear: test message. Low-stock alerts will arrive here.')
             ? back()->with('success', 'Test message sent. Check Telegram on your phone.')
             : back()->withErrors(['telegram' => 'Telegram did not accept the message. Check the token and chat ID.']);
     }
