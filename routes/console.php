@@ -54,7 +54,7 @@ Artisan::command('user:create {name} {email} {--role=* : admin, sales, purchase 
 
 /*
  * Runs on the server through one cron line:
- *   * * * * * cd /var/www/ale-erp && php artisan schedule:run >> /dev/null 2>&1
+ *   * * * * * cd /var/www/natty-erp && php artisan schedule:run >> /dev/null 2>&1
  * Times use APP_TIMEZONE (Africa/Addis_Ababa).
  */
 Schedule::command('stock:low-summary')->dailyAt('20:00');

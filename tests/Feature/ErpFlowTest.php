@@ -178,7 +178,7 @@ class ErpFlowTest extends TestCase
         $this->assertTrue($sales->contains(fn ($i) => $i->discount_amount > 0 && $i->items->contains->is_free_item)); // mixed
 
         $this->actingAs(User::first())->get('/items')->assertOk()->assertSee('/storage/items/demo/');
-        $this->get('/')->assertOk()->assertSee('Ale');
+        $this->get('/')->assertOk()->assertSee('Natty');
     }
 
     public function test_pages_render(): void

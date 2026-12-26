@@ -8,7 +8,7 @@
  * Change VERSION to force phones to drop the old cache.
  */
 const VERSION = 'v2';
-const CACHE = `ale-erp-${VERSION}`;
+const CACHE = `natty-erp-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {

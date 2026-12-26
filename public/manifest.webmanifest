@@ -1,7 +1,7 @@
 {
-    "name": "Ale Sportwear",
-    "short_name": "Ale Sportwear",
-    "description": "Purchase, sales and stock for Ale Sportwear",
+    "name": "Natty Sportwear",
+    "short_name": "Natty Sportwear",
+    "description": "Purchase, sales and stock for Natty Sportwear",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
