@@ -1,57 +1,57 @@
 # Natty Sportwear ERP
 
-A mobile-first web app for buying, selling and tracking stock in a small sportswear shop.
+A small web app that helps a sportswear shop record purchases and sales and track its stock.
 
-## The problem
+I built it for a friend's shop, which needed one place to see what was bought, what was sold and what is running low. It borrows ideas from ERPNext, such as draft and submitted documents and a stock ledger, in a much smaller system.
 
-I built it to automate a friend's sportswear business. The shop needed one place to record purchases and sales, see stock, and know when an item runs low. It follows ERPNext ideas (draft, submit and cancel documents, a stock ledger), but much smaller.
+## Main features
 
-## Features
-
-- Item variants: a template plus attributes (Size, Color) generates one item per combination.
-- Price lists that fill invoice rows automatically.
-- Sales invoices with row discounts, free items and an invoice discount.
-- Purchase invoices and stock reconciliation (stock counts).
-- Documents are Draft, Submitted or Cancelled. Submitting posts stock. Cancelling reverses it. Negative stock is blocked.
-- Stock balance and full stock ledger history.
-- Four roles: admin, sales, purchase, stock.
-- Low-stock threshold set by the admin, with Telegram alerts and a daily summary.
-- Login, forgot password and email verification.
-- Mobile-first, installable (PWA), dark mode.
+- **Sales and purchase invoices**, with row discounts, free items and an invoice discount on sales
+- **Draft, Submitted and Cancelled documents:** submitting changes the stock, and cancelling reverses it
+- **Stock ledger** with a history of every movement; negative stock is blocked
+- **Stock counts** to correct the recorded quantity
+- **Item variants**, such as one item for each size and color
+- **Price lists** that fill in invoice prices
+- **Low-stock alerts** and a daily summary on Telegram
+- **Four roles:** admin, sales, purchase and stock
+- **Mobile-first design** that can be installed on a phone
 
 ## Tech stack
 
-- PHP 8.3+, Laravel 13
-- SQLite (default)
-- Blade, Tailwind CSS 4, Alpine.js 3, Vite 8 (Node 22)
-- PHPUnit 12, Laravel Pint
+- PHP 8.3+, Laravel 13, SQLite
+- Blade, Tailwind CSS 4, Alpine.js 3, Vite 8
+- PHPUnit 12
 
 ## How it works
 
-```
-routes/web.php                     all routes, grouped by role
-app/Http/Controllers/              one controller per document type
-app/Services/StockLedger.php       the only code that changes stock
-app/Models/Concerns/HasDocStatus   draft / submit / cancel, document numbers (SINV-00001)
-database/migrations/               the schema
-resources/views/                   Blade pages
-```
+All stock changes go through one class, [`StockLedger`](app/Services/StockLedger.php):
 
-Request flow: route → middleware (login, verified email, role gate) → controller validates input → database transaction saves the document and calls `StockLedger` → Blade view.
+1. A user submits an invoice or stock count.
+2. A database transaction starts, and the item's stock row is locked.
+3. The change is rejected if stock would go below zero.
+4. The app adds a ledger entry and updates the current quantity.
+5. If any step fails, everything is rolled back.
 
-Key tables:
+Cancelling a document keeps the original entries, marks them as cancelled and adds reversing entries.
 
-- `items`, `item_attributes`, `item_variant_attributes`: products and variants
-- `sales_invoices` and `purchase_invoices`, each with an `_items` child table
-- `stock_ledger_entries`: one row per stock movement, never edited
-- `bins`: current quantity per item
-- `users`, `roles`, `role_user`, `settings`
+| Path | Purpose |
+| --- | --- |
+| `routes/web.php` | Routes, grouped by role |
+| `app/Http/Controllers/` | One controller per document type |
+| `app/Services/StockLedger.php` | The only code that changes stock |
+| `app/Models/Concerns/HasDocStatus.php` | Document status and numbering |
+| `database/migrations/` | Database structure |
+| `tests/Feature/` | Automated tests |
 
-Money columns are `decimal(12,2)`. Foreign keys block deleting customers or items used in documents.
+The main tables are `items`, `sales_invoices`, `purchase_invoices`, `stock_ledger_entries` (every movement) and `bins` (current quantity).
 
 ## Run it locally
 
+You need PHP 8.3+, Composer and Node 22.
+
 ```bash
+git clone https://github.com/Natnael-Getnet/sportwear-erp.git
+cd sportwear-erp
 composer install && npm install
 cp .env.example .env && php artisan key:generate
 touch database/database.sqlite
@@ -61,19 +61,16 @@ npm run build
 php artisan serve
 ```
 
-Log in with `admin@example.com` / `password`. This test admin is only created outside production. Emails are written to `storage/logs/laravel.log` (`MAIL_MAILER=log`).
+Open http://localhost:8000 and log in with `admin@example.com` / `password`. This test account is not created in production.
 
 ## Security
 
-- Database access uses Eloquent and the query builder (prepared statements). No raw SQL.
-- Every form is validated on the server. Invoice totals are calculated on the server.
-- Passwords are hashed with bcrypt. Login is rate limited.
-- Routes are protected by role gates. Only drafts can be edited or deleted.
-- Models list their `$fillable` fields, so document status cannot be set from a form.
-- CSRF tokens on all forms. Blade escapes all output.
-- Reset links expire after 60 minutes and do not reveal which emails exist. Verification links are signed.
-- The Telegram bot token is stored encrypted.
-- In production, links are forced to HTTPS and the session cookie is secure-only.
+- Forms are validated on the server, and invoice totals are calculated there.
+- Queries use Eloquent and the query builder.
+- Pages are protected by role, and only drafts can be edited or deleted.
+- Passwords are hashed, and login attempts are rate limited.
+- Forms use CSRF tokens, and Blade escapes output.
+- The Telegram bot token is encrypted in the database.
 
 ## Testing
 
@@ -81,23 +78,19 @@ Log in with `admin@example.com` / `password`. This test admin is only created ou
 npm run build && php artisan test
 ```
 
-44 feature tests cover the stock flow, discounts, roles, filters, low-stock alerts, password reset and email verification.
-
-I also tested by hand on different platforms: features, speed, database, data security, and UI/UX.
+The 44 feature tests cover stock movements, discounts, roles, filters, low-stock alerts, password reset and email verification. I also tested the app by hand on different platforms.
 
 ## How I used AI
 
-I designed the system and its architecture and chose the tools. Claude Code wrote most of the code from my instructions. My part in checking it:
+I designed the system and chose the tools. Claude Code wrote most of the code from my instructions.
 
-- I tested every feature on different platforms.
-- I reviewed the code and removed unnecessary boilerplate.
-- I found a committed `.env` file, removed it, and published this repository with a clean history.
+I reviewed the code, removed parts that were not needed and tested every feature. During review I also found that a `.env` file had been committed, so I removed it and published the project with a clean history.
 
-## Limitations and next steps
+## Known limitations
 
-- One warehouse only. No stock valuation and no payment tracking.
-- Back-dated documents do not recalculate later running balances in the ledger.
-- Only tested with SQLite.
-- The tests need the built CSS/JS (`npm run build`).
-- Submit and cancel check the document status before locking the row, so two very fast clicks could post stock twice.
-- Next: fix the points above, then add reports and printable invoices.
+- **Double submit:** document status is checked before the row is locked, so two requests at the same moment could post stock twice. This is the first thing I will fix.
+- Back-dated documents do not recalculate later balances in the ledger.
+- It supports one warehouse, with no stock valuation or payment tracking.
+- It has only been tested with SQLite.
+
+After these fixes, I plan to add reports and printable invoices.
